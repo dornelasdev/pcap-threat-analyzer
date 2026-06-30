@@ -7,6 +7,7 @@ from collections import Counter
 GREEN = "\033[92m"
 RESET = "\033[0m"
 
+
 def build_report(
     parsed_packets: List[Dict[str, Any]],
     stats_result: Dict[str, Any],
@@ -29,9 +30,20 @@ def build_report(
 def render_text_report_impl(report: Dict[str, Any], detail: str = "full", use_color: bool = True) -> None:
     """Render a human-readable report to terminal output."""
 
+    print_summary(report)
+
+    sections = get_compact_sections(report) if detail == "compact" else get_full_sections(report)
+    for title, data in sections:
+        print_section(title, data, use_color=use_color)
+
+
+def print_summary(report: Dict[str, Any]) -> None:
+    """Print the top-level report summary."""
+
     print("No. of parsed packets:", report["summary"]["total_packets"])
     print("DNS queries extracted:", report["stats"]["dns_query_count"])
     print("Total findings:", report["summary"]["detection_summary"]["total_findings"])
+
     metrics = report["summary"]["runtime_metrics"]
     print(
         f"Parse: {metrics['parse_duration_seconds']}s | "
@@ -40,35 +52,49 @@ def render_text_report_impl(report: Dict[str, Any], detail: str = "full", use_co
         f"Rate: {metrics['packets_per_second']} pkt/s"
     )
 
-    if detail == "compact":
-        compact_sections = [
-            ("Findings by Severity", report["summary"]["detection_summary"]["by_severity"]),
-            ("Findings by Rule", report["summary"]["detection_summary"]["by_rule"]),
-        ]
-        for title, data in compact_sections:
-            print_section(title, data)
-        return
 
-    sections = [
+def get_compact_sections(report: Dict[str, Any]) -> List[tuple[str, Any]]:
+    """Return report sections used by compact output."""
+
+    return [
+        ("Findings by Severity", report["summary"]["detection_summary"]["by_severity"]),
+        ("Findings by Rule", report["summary"]["detection_summary"]["by_rule"]),
+    ]
+
+
+def get_stat_sections(report: Dict[str, Any]) -> List[tuple[str, Any]]:
+    """Return statistics sections used by full output."""
+
+    return [
         ("Protocol Counts", report["stats"]["protocol_counts"]),
         ("Top Source IPs", report["stats"]["top_src_ips"]),
         ("Top Destination Ports", report["stats"]["top_dst_ports"]),
         ("Top DNS Queries", report["stats"]["top_dns_queries"]),
         ("Findings by Severity", report["summary"]["detection_summary"]["by_severity"]),
-        ("Findings by Rule", report["summary"]["detection_summary"]["by_rule"])
+        ("Findings by Rule", report["summary"]["detection_summary"]["by_rule"]),
     ]
-    detection_sections = [
+
+
+def get_detection_sections(report: Dict[str, Any]) -> List[tuple[str, Any]]:
+    """Return detection sections used by full output."""
+
+    return [
         ("Port Scan Findings", report["detections"]["port_scan"]),
         ("High Connection Volume", report["detections"]["high_connection_volume"]),
         ("DNS Query Findings", report["detections"]["dns_queries"]),
     ]
-    for title, data in sections + detection_sections:
-        print_section(title, data, use_color=use_color)
+
+
+def get_full_sections(report: Dict[str, Any]) -> List[tuple[str, Any]]:
+    """Return all report sections used by full output."""
+
+    return get_stat_sections(report) + get_detection_sections(report)
+
 
 def render_text_report(
-        report: Dict[str, Any],
-        detail: str = "full",
-        to_string: bool = False,
+    report: Dict[str, Any],
+    detail: str = "full",
+    to_string: bool = False,
 ) -> str | None:
     if not to_string:
         render_text_report_impl(report, detail=detail, use_color=True)
@@ -79,10 +105,12 @@ def render_text_report(
         render_text_report_impl(report, detail=detail, use_color=False)
         return buffer.getvalue()
 
+
 def render_json(report: Dict[str, Any]) -> str:
     """Serialize report data to pretty-printed JSON."""
 
     return json.dumps(report, indent=2)
+
 
 def print_section(title: str, data: Any, use_color: bool = True) -> None:
     """Print one report section in a readable format."""
@@ -132,6 +160,7 @@ def print_section(title: str, data: Any, use_color: bool = True) -> None:
                     print(f"   sample_queries: {', '.join(item['sample_queries'])}")
             else:
                 print(f"{i}. {item}")
+
 
 def build_detection_summary(detections: Dict[str, List[Dict[str, Any]]]) -> Dict[str, Any]:
     severity_counter = Counter()
