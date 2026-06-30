@@ -19,16 +19,47 @@ Its main goal is to read PCAP files, extract network/packet information, and lat
 - PoC validation: includes controlled port-scan and DNS-query scenarios with Wireshark evidence and analyzer outputs.
 
 ## Project Structure
-- `main.py`: current entry point for the project.
+- `main.py`: compatibility entry point for running the project as a script.
+- `pcap_threat/app.py`: application entry point.
+  - `main()`: connects argument parsing, pipeline execution, and final output writing.
+- `pcap_threat/__main__.py`: allows running the package with `python -m pcap_threat`.
+- `pcap_threat/cli.py`: handles command-line arguments and input validation.
+  - `parse_args()`: defines supported CLI options and validates threshold values.
+- `pcap_threat/config.py`: stores CLI defaults and supported option values.
+- `pcap_threat/pipeline.py`: coordinates the analyzer workflow.
+  - `run_pipeline()`: runs parsing, statistics, detections, runtime metrics, and report assembly.
+- `pcap_threat/pcap_parser.py`: handles PCAP parsing and packet normalization.
   - `parse_pcap()`: reads a PCAP file and converts its packets into a simpler internal structure.
-  - `compute_basic_stats()`: handles data aggregation.
-  - `main()`: orchestrates parsing, stats, detection and output.
-- `helpers/detection_rules.py`: contains threat-detection patterns.
+- `pcap_threat/traffic_stats.py`: handles baseline traffic aggregation.
+  - `compute_basic_stats()`: computes protocol, IP, port, and DNS statistics.
+- `pcap_threat/detection_rules.py`: contains threat-detection patterns.
   - `detect_threats()`: returns structured findings by detection type.
-- `helpers/reporting.py`: handles output formatting.
+- `pcap_threat/reporting.py`: handles output formatting.
   - `build_report()`: assembles parsed packets, stats, and detections into one report object.
   - `render_text_report()`: prints the report in terminal format with sections.
   - `render_json()`: serializes the report object to JSON output.
   - `print_section()`: formats section output and detection findings for readability.
   - `build_detection_summary()`: summary for report findings.
   - `render_text_report_impl()`: internal renderer used by text output paths.
+- `pcap_threat/output_writer.py`: handles terminal output and file export behavior.
+  - `write_output()`: writes clean report output to files or prints it to the terminal.
+  - `normalize_output_path()`: adds `.txt` or `.json` extensions when needed.
+- `tests/`: unit tests for CLI parsing, PCAP parsing, pipeline flow, traffic statistics, detection rules, reporting, and output writing.
+
+## Documentation
+- `docs/examples.md`: common CLI commands for text output, JSON output, exports, and threshold tuning.
+- `docs/validation.md`: validation checklist, PoC notes, and future VM lab direction.
+- `writeup/write-up.md`: PoC write-up with Wireshark screenshots and analyzer observations.
+
+## Setup
+Install runtime dependencies:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+Install development/test dependencies:
+
+```bash
+python3 -m pip install -r requirements-dev.txt
+```
