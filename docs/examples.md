@@ -2,28 +2,30 @@
 
 This file collects common commands for running the PCAP Threat Analyzer during development, validation, and demos.
 
+Run `uv sync --locked` from the repository root first. No manual `.venv` activation is needed.
+
 ## Basic Text Report
 
 ```bash
-python3 -m pcap_threat samples/sample.pcap
+uv run --locked python -m pcap_threat samples/sample.pcap
 ```
 
 Compatibility script execution is also supported:
 
 ```bash
-python3 main.py samples/sample.pcap
+uv run --locked python main.py samples/sample.pcap
 ```
 
 ## Compact Text Report
 
 ```bash
-python3 -m pcap_threat samples/sample.pcap --detail compact
+uv run --locked python -m pcap_threat samples/sample.pcap --detail compact
 ```
 
 ## JSON Report To Terminal
 
 ```bash
-python3 -m pcap_threat samples/sample.pcap -o json
+uv run --locked python -m pcap_threat samples/sample.pcap -o json
 ```
 
 ## Export Report To File
@@ -31,13 +33,13 @@ python3 -m pcap_threat samples/sample.pcap -o json
 Text output:
 
 ```bash
-python3 -m pcap_threat samples/sample.pcap -f outputs/report.txt
+uv run --locked python -m pcap_threat samples/sample.pcap -f outputs/report.txt
 ```
 
 JSON output:
 
 ```bash
-python3 -m pcap_threat samples/sample.pcap -o json -f outputs/report.json
+uv run --locked python -m pcap_threat samples/sample.pcap -o json -f outputs/report.json
 ```
 
 ## Override Detection Thresholds
@@ -45,7 +47,7 @@ python3 -m pcap_threat samples/sample.pcap -o json -f outputs/report.json
 These values are useful for PoC/demo captures where the default thresholds may be too strict.
 
 ```bash
-python3 -m pcap_threat samples/sample.pcap \
+uv run --locked python -m pcap_threat samples/sample.pcap \
   --port-scan-threshold 10 \
   --hcv-threshold 30 \
   --dns-unique-threshold 3

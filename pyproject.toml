@@ -1,0 +1,21 @@
+[project]
+name = "pcap-threat-analyzer"
+version = "1.0.0"
+description = "An offline PCAP threat analyzer built for learning purposes."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "scapy",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["pcap_threat*"]

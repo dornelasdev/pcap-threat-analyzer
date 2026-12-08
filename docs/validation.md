@@ -11,40 +11,55 @@ This document describes the current validation workflow for the analyzer.
 
 ## Recommended Checks
 
-Install development dependencies:
+From the repository root, synchronize the locked runtime and development dependencies:
 
 ```bash
-python3 -m pip install -r requirements-dev.txt
+uv sync --locked
+```
+
+Run automated tests (synthetic offline packets and temporary files; no private captures required):
+
+```bash
+uv run --locked pytest
+```
+
+Check both CLI entry points without a capture:
+
+```bash
+uv run --locked python -m pcap_threat --help
+uv run --locked python main.py --help
 ```
 
 Compile Python files:
 
 ```bash
-python3 -m py_compile main.py pcap_threat/*.py tests/*.py
+uv run --locked python -m py_compile main.py pcap_threat/*.py tests/*.py
 ```
 
 Run default text output:
 
+The following manual checks require your own local `samples/sample.pcap`.
+
 ```bash
-python3 -m pcap_threat samples/sample.pcap
+uv run --locked python -m pcap_threat samples/sample.pcap
 ```
 
 Run compact output:
 
 ```bash
-python3 -m pcap_threat samples/sample.pcap --detail compact
+uv run --locked python -m pcap_threat samples/sample.pcap --detail compact
 ```
 
 Run JSON export:
 
 ```bash
-python3 -m pcap_threat samples/sample.pcap -o json -f outputs/report.json
+uv run --locked python -m pcap_threat samples/sample.pcap -o json -f outputs/report.json
 ```
 
 Run threshold validation:
 
 ```bash
-python3 -m pcap_threat samples/sample.pcap --hcv-threshold 0
+uv run --locked python -m pcap_threat samples/sample.pcap --hcv-threshold 0
 ```
 
 Expected behavior: the CLI should return a clear validation error.

@@ -1,5 +1,8 @@
 .DS_Store
 .venv/
+.venv.pre-uv-*/
+*.egg-info/
+build/
 __pycache__/
 *.pyc
 

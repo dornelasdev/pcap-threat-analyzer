@@ -45,6 +45,8 @@ Its main goal is to read PCAP files, extract network/packet information, and lat
   - `write_output()`: writes clean report output to files or prints it to the terminal.
   - `normalize_output_path()`: adds `.txt` or `.json` extensions when needed.
 - `tests/`: unit tests for CLI parsing, PCAP parsing, pipeline flow, traffic statistics, detection rules, reporting, and output writing.
+- `pyproject.toml`: project metadata, runtime dependencies, and the development dependency group.
+- `uv.lock`: resolved dependency versions for reproducible environments.
 
 ## Documentation
 - `docs/examples.md`: common CLI commands for text output, JSON output, exports, and threshold tuning.
@@ -52,14 +54,22 @@ Its main goal is to read PCAP files, extract network/packet information, and lat
 - `writeup/write-up.md`: PoC write-up with Wireshark screenshots and analyzer observations.
 
 ## Setup
-Install runtime dependencies:
+Prerequisites: uv and Python 3.10 or newer. Run commands from the repository root.
+Create the project-local `.venv` and install the locked runtime and development dependencies:
 
 ```bash
-python3 -m pip install -r requirements.txt
+uv sync --locked
 ```
 
-Install development/test dependencies:
+No manual environment activation is needed. Run the analyzer and tests through uv:
 
 ```bash
-python3 -m pip install -r requirements-dev.txt
+uv run --locked python -m pcap_threat --help
+uv run --locked pytest
 ```
+
+For a runtime-only environment, use `uv sync --locked --no-dev` and run the analyzer
+with `uv run --locked --no-dev python -m pcap_threat <capture.pcap>`.
+
+Dependencies are declared in `pyproject.toml`; commit it together with `uv.lock`
+when intentionally changing dependencies. The previous requirements files are no longer used.
