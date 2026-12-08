@@ -39,7 +39,8 @@ def parse_pcap(file_path: str) -> List[Dict[str, Any]]:
                 else:
                     packet_record["protocol"] = "IP"
 
-                if DNS in packet and packet[DNS].qd is not None:
+                # Responses repeat the question, but are not outbound queries.
+                if DNS in packet and packet[DNS].qr == 0 and packet[DNS].qd is not None:
                     qname = packet[DNSQR].qname
                     if isinstance(qname, bytes):
                         qname = qname.decode(errors="ignore")
