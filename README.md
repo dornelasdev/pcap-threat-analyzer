@@ -13,7 +13,7 @@ Its main goal is to read PCAP files, extract network/packet information, and lat
 - Traffic statistics: protocol counts, top source IPs, top destination ports.
 - Threat detection: port scan, high connection volume, DNS query volume patterns.
 - Output modes: readable text report and file export via -f/--output-file (json or text).
-- DNS-aware analysis: extracts DNS query fields and adds DNS-focused statistics.
+- DNS-aware analysis: counts requests, not replies, and groups query names case-insensitively.
 - Runtime metrics for both parsing and pipeline workflows.
 - Improved input and error handling for invalid thresholds, file usage, and cleaner parser errors.
 - PoC validation: includes controlled port-scan and DNS-query scenarios with Wireshark evidence and analyzer outputs.

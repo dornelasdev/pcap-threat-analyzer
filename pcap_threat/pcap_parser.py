@@ -44,7 +44,7 @@ def parse_pcap(file_path: str) -> List[Dict[str, Any]]:
                     qname = packet[DNSQR].qname
                     if isinstance(qname, bytes):
                         qname = qname.decode(errors="ignore")
-                    packet_record["dns_query"] = qname.rstrip(".")
+                    packet_record["dns_query"] = qname.rstrip(".").lower()
                     packet_record["dns_qtype"] = packet[DNSQR].qtype
 
             parsed_packets.append(packet_record)
