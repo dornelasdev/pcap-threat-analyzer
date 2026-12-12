@@ -19,18 +19,21 @@ def test_run_pipeline_builds_report_from_parsed_packets(monkeypatch):
         {
             "protocol": "TCP",
             "src_ip": "10.0.0.10",
+            "dst_ip": "10.0.0.53",
             "dst_port": 22,
             "dns_query": None,
         },
         {
             "protocol": "TCP",
             "src_ip": "10.0.0.10",
+            "dst_ip": "10.0.0.53",
             "dst_port": 80,
             "dns_query": None,
         },
         {
             "protocol": "TCP",
             "src_ip": "10.0.0.10",
+            "dst_ip": "10.0.0.53",
             "dst_port": 443,
             "dns_query": None,
         },

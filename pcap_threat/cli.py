@@ -33,7 +33,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         type=int,
         default=DEFAULT_PORT_SCAN_THRESHOLD,
         help=(
-            "Unique destination ports threshold for port-scan detection "
+            "Unique destination ports threshold per source/destination IP pair "
             f"(default: {DEFAULT_PORT_SCAN_THRESHOLD})"
         ),
     )

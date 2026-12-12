@@ -23,26 +23,28 @@ def detect_port_scans(
     parsed_packets: List[Dict[str, Any]],
     port_scan_threshold: int,
 ) -> List[Dict[str, Any]]:
-    """Detect sources contacting many unique destination ports."""
+    """Flag pairs of endpoints with many unique destination ports."""
 
-    src_to_ports = defaultdict(set)
+    ports_by_pair = defaultdict(set)
 
     for record in parsed_packets:
         src_ip = record["src_ip"]
+        dst_ip = record.get("dst_ip")
         dst_port = record["dst_port"]
 
-        if src_ip is not None and dst_port is not None:
-            src_to_ports[src_ip].add(dst_port)
+        if src_ip is not None and dst_ip is not None and dst_port is not None:
+            ports_by_pair[(src_ip, dst_ip)].add(dst_port)
 
     findings = []
 
-    for src_ip, ports_set in src_to_ports.items():
+    for (src_ip, dst_ip), ports_set in ports_by_pair.items():
         if len(ports_set) >= port_scan_threshold:
             findings.append({
                 "rule": "possible_port_scan",
                 "severity": "medium",
-                "reason": f"{len(ports_set)} unique destination ports from one source.",
+                "reason": f"{len(ports_set)} unique destination ports observed toward {dst_ip}.",
                 "src_ip": src_ip,
+                "dst_ip": dst_ip,
                 "unique_dst_ports": len(ports_set),
             })
 

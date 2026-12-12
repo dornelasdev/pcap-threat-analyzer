@@ -56,5 +56,6 @@ uv run --locked python -m pcap_threat samples/sample.pcap \
 ## Notes
 
 - Default thresholds are intended to be less noisy than demo thresholds.
+- The port-scan threshold counts distinct ports for each source/destination IP pair across the capture. Ports spread across different hosts do not combine into one finding.
 - Raw PCAP samples should stay local unless they are sanitized and safe to publish.
 - Use `--detail compact` when you only need a quick summary of findings.

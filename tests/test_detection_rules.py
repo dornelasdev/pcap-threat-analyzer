@@ -6,9 +6,10 @@ from pcap_threat.detection_rules import (
 )
 
 
-def make_record(src_ip, dst_port=None, dns_query=None):
+def make_record(src_ip, dst_port=None, dns_query=None, *, dst_ip="10.0.0.53"):
     return {
         "src_ip": src_ip,
+        "dst_ip": dst_ip,
         "dst_port": dst_port,
         "dns_query": dns_query,
     }
@@ -30,6 +31,7 @@ def test_detect_threats_flags_possible_port_scan():
 
     assert len(detections["port_scan"]) == 1
     assert detections["port_scan"][0]["rule"] == "possible_port_scan"
+    assert detections["port_scan"][0]["dst_ip"] == "10.0.0.53"
     assert detections["port_scan"][0]["unique_dst_ports"] == 3
 
 
@@ -87,12 +89,25 @@ def test_detect_port_scans_returns_findings_for_unique_ports():
 def test_detect_port_scans_returns_empty_when_below_threshold():
     parsed_packets = [
         make_record("10.0.0.10", dst_port=22),
+        make_record("10.0.0.10", dst_port=22),
         make_record("10.0.0.10", dst_port=80),
+        make_record("10.0.0.11", dst_port=443),
+        make_record("10.0.0.10", dst_port=443, dst_ip=None),
     ]
 
     findings = detect_port_scans(parsed_packets, port_scan_threshold=3)
 
     assert findings == []
+
+
+def test_detect_port_scans_does_not_pool_ports_across_destinations():
+    parsed_packets = [
+        make_record("10.0.0.10", dst_port=22, dst_ip="10.0.0.21"),
+        make_record("10.0.0.10", dst_port=80, dst_ip="10.0.0.22"),
+        make_record("10.0.0.10", dst_port=443, dst_ip="10.0.0.23"),
+    ]
+
+    assert detect_port_scans(parsed_packets, port_scan_threshold=3) == []
 
 
 def test_detect_high_connection_volume_returns_findings_for_packet_count():
