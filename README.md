@@ -9,7 +9,7 @@ Its main goal is to read PCAP files, extract network/packet information, and lat
 *Current focus is foundation first, not yet focused on full detection.*
 
 ## Current Features (v1.0)
-- PCAP parsing: reads packets and normalizes core fields.
+- PCAP parsing: normalizes IPv4 and IPv6 endpoints, TCP/UDP ports, and DNS request fields.
 - Traffic statistics: protocol counts, top source IPs, top destination ports.
 - Threat detection: port scan, high connection volume, DNS query volume patterns.
 - Output modes: readable text report and file export via -f/--output-file (json or text).
