@@ -3,6 +3,9 @@ from collections import Counter
 from typing import Dict, List, Any
 
 
+PORT_SCAN_PACKET_SAMPLE_LIMIT = 5
+
+
 def detect_threats(
     parsed_packets: List[Dict[str, Any]],
     port_scan_threshold: int,
@@ -26,6 +29,7 @@ def detect_port_scans(
     """Flag pairs of endpoints with many unique destination ports."""
 
     ports_by_pair = defaultdict(set)
+    packet_samples_by_pair = defaultdict(list)
 
     for record in parsed_packets:
         src_ip = record["src_ip"]
@@ -33,7 +37,17 @@ def detect_port_scans(
         dst_port = record["dst_port"]
 
         if src_ip is not None and dst_ip is not None and dst_port is not None:
-            ports_by_pair[(src_ip, dst_ip)].add(dst_port)
+            pair = (src_ip, dst_ip)
+            ports = ports_by_pair[pair]
+            if dst_port in ports:
+                continue
+            ports.add(dst_port)
+
+            packet_number = record.get("packet_number")
+            if packet_number is not None:
+                sample = packet_samples_by_pair[pair]
+                if len(sample) < PORT_SCAN_PACKET_SAMPLE_LIMIT:
+                    sample.append(packet_number)
 
     findings = []
 
@@ -46,6 +60,7 @@ def detect_port_scans(
                 "src_ip": src_ip,
                 "dst_ip": dst_ip,
                 "unique_dst_ports": len(ports_set),
+                "sample_packet_numbers": packet_samples_by_pair.get((src_ip, dst_ip), []),
             })
 
     return findings

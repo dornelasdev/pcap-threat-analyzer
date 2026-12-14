@@ -152,6 +152,9 @@ def print_section(title: str, data: Any, use_color: bool = True) -> None:
 
                 if "unique_dst_ports" in item:
                     print(f"   unique_dst_ports: {item['unique_dst_ports']}")
+                if item.get("sample_packet_numbers"):
+                    packet_numbers = ", ".join(str(number) for number in item["sample_packet_numbers"])
+                    print(f"   sample_packet_numbers: {packet_numbers}")
                 if "packet_count" in item:
                     print(f"   packet_count: {item['packet_count']}")
                 if "unique_dns_queries" in item:

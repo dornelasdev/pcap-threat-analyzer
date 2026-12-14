@@ -84,6 +84,7 @@ def test_detect_port_scans_returns_findings_for_unique_ports():
 
     assert findings[0]["rule"] == "possible_port_scan"
     assert findings[0]["unique_dst_ports"] == 3
+    assert findings[0]["sample_packet_numbers"] == []
 
 
 def test_detect_port_scans_returns_empty_when_below_threshold():
